@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artur Couto - exercícios e jogadas</title>
+<style>
+  :root{--bg:#f3f7fc;--card:#fff;--ink:#14233a;--muted:#5f7088;--accent:#1d63c9;--accent-d:#134a9b;--line:#d9e3f0;--danger:#c0392b}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  html{color-scheme:light}
+  body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;border-radius:8px}
+  button:hover{background:#eaf1fb}
+  button:disabled{opacity:.55;cursor:default}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button.primary:hover{background:var(--accent-d)}
+  button.danger{color:var(--danger)}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  header h2{margin:0}
+  header div{display:flex;gap:8px;flex-wrap:wrap}
+  .note{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .card img,.card canvas,.card video{width:100%;display:block;border-bottom:1px solid var(--line)}
+  .card img{max-height:220px;object-fit:cover}
+  .card video{background:#000;max-height:260px}
+  .novid{padding:30px 14px;text-align:center;color:var(--muted);font-size:13px;background:#eef3fa;border-bottom:1px solid var(--line)}
+  .card .body{padding:14px;flex:1}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{background:#e6effb;color:var(--accent-d);padding:2px 9px;border-radius:99px;font-size:12px}
+  .chip.theme{background:#d3e4fb;color:#0f3f86;font-weight:600}
+  .card h4{margin:10px 0 3px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .card p{margin:0;white-space:pre-wrap;font-size:14px;line-height:1.45}
+  .actions{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--line);background:#f8fafd;flex-wrap:wrap}
+  .empty{color:var(--muted);padding:40px;text-align:center;grid-column:1/-1}
+  dialog{background:var(--card);border:0;border-radius:14px;padding:0;width:min(640px,94vw);max-height:94vh;overflow:auto;box-shadow:0 20px 60px #0005;color:var(--ink)}
+  dialog.wide{width:min(860px,96vw)}
+  dialog.small{width:min(440px,92vw)}
+  dialog::backdrop{background:#0006}
+  form{padding:20px;display:grid;gap:12px}
+  form h3{margin:0}
+  #msgText{white-space:pre-wrap;line-height:1.5;margin:0}
+  label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+  input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #exportText{min-height:200px;font-family:Consolas,monospace;font-size:12px}
+  #imgOut{display:grid;gap:14px}
+  #imgOut img{max-width:100%;border-radius:8px;display:block}
+  #imgOut figcaption{font-size:13px;color:var(--muted);margin-bottom:4px}
+  .moms{display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .moms button{padding:4px 10px;font-size:12px}
+  .moms button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .tag{background:#fff3d6;color:#7a5200}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .row2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+  .btns{display:flex;justify-content:flex-end;gap:8px}
+  #prev{max-width:100%;max-height:160px;border-radius:8px;display:none}
+  .tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .tools button{padding:7px 10px;font-size:13px}
+  .tools button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .tools .sp{flex:1}
+  #cv{width:100%;aspect-ratio:800/700;height:auto;border-radius:8px;touch-action:none;background:#2e8b4f;display:block}
+  .legend{font-size:12px;color:var(--muted);margin:0}
+  .top{background:#0f2f5c;color:#eaf2fd;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .top h1{margin:0;font-size:18px;line-height:1.3}
+  .top .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .top button{background:#1b4a8a;color:#eaf2fd;border-color:#2b5fa8;font-size:13px;padding:7px 12px}
+  .top button:hover{background:#2b5fa8}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1400px;margin:0 auto;padding:18px 24px 0}
+  .tabs button{padding:18px 12px;font-size:20px;font-weight:700;border-radius:14px;border:2px solid var(--line)}
+  .tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  main{max-width:1400px;margin:0 auto;padding:18px 24px 32px}
+  .bar{display:grid;gap:12px;margin-bottom:18px}
+  #search{width:100%;max-width:420px}
+  #themes{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  #themes li{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer;display:flex;gap:8px;font-size:14px;align-items:center}
+  #themes li:hover{background:#eaf1fb}
+  #themes li.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  #themes .n{opacity:.7;font-size:12px}
+  .themebtns{display:flex;gap:8px;flex-wrap:wrap}
+  .themebtns button{font-size:13px;padding:6px 12px}
+  #dirinfo{margin-top:28px}
+  .badge{background:#ffd966;color:#5a4300;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+  [hidden]{display:none!important}
+  .locked .top,.locked .tabs,.locked main{display:none}
+  #gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto;z-index:50}
+  .gatecard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;width:min(440px,100%);display:grid;gap:12px;box-shadow:0 20px 60px #0f2f5c22}
+  .gatecard h2{margin:0}
+  .gatecard h3{margin:6px 0 0;font-size:15px}
+  .gatecard .brand{color:var(--accent-d);font-weight:700;font-size:14px}
+  .err{color:var(--danger);margin:0;min-height:1.2em;font-size:13px}
+  .viewer #addEx,.viewer .themebtns,.viewer #import,.viewer #accBtn{display:none}
+  .viewer .card [data-act=edit],.viewer .card [data-act=dup],.viewer .card [data-act=del]{display:none}
+  .viewer .card .actions:not(:has([data-act=anim],[data-act=img])){display:none}
+  @media (max-width:820px){
+    .top{padding:12px 16px}
+    .tabs{padding:14px 16px 0;gap:8px}
+    .tabs button{font-size:17px;padding:14px 8px}
+    main{padding:16px}
+    #themes{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+    #themes li{white-space:nowrap;flex:none}
+    .row,.row2{grid-template-columns:1fr}
+    .row label[style]{grid-column:auto!important}
+    .grid{grid-template-columns:1fr}
+  }
+  @media print{aside,header div,.actions,.tabs,.note{display:none}body{display:block;height:auto}main{overflow:visible}.card{break-inside:avoid}}
+</style>
+</head>
+<body class="locked">
+<div class="top">
+  <h1>Artur Couto - exercícios e jogadas</h1>
+  <span id="roBadge" class="badge" style="display:none">Só leitura</span>
+  <div class="btns">
+    <button id="exportBtn">Exportar cópia (.json)</button>
+    <button id="import">Importar cópia (.json)</button>
+    <button id="accBtn" style="display:none">Acessos</button>
+    <button id="logoutBtn">Sair</button>
+  </div>
+</div>
+<nav class="tabs">
+  <button data-tab="ex">Exercícios</button>
+  <button data-tab="pl">Jogadas</button>
+</nav>
+<main>
+  <div class="bar">
+    <input id="search" placeholder="Pesquisar...">
+    <ul id="themes"></ul>
+    <div class="themebtns">
+      <button id="addTheme">+ Novo tema</button>
+      <button id="renameTheme">Renomear tema</button>
+      <button id="delTheme" class="danger">Apagar tema</button>
+    </div>
+  </div>
+  <header>
+    <h2 id="title"></h2>
+    <div><button id="addEx" class="primary"></button></div>
+  </header>
+  <p id="note" class="note" style="display:none"></p>
+  <div id="list" class="grid"></div>
+  <p id="dirinfo" class="note"></p>
+  <input type="file" id="importFile" accept=".json" hidden>
+</main>
+
+<!-- Exercício -->
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h3 id="dlgTitle">Novo exercício</h3>
+    <label>Nome<input name="name" required></label>
+    <div class="row">
+      <label>Tema<select name="themeId" required></select></label>
+      <label>Duração (min)<input name="duration" type="number" min="0"></label>
+      <label>Nº de jogadores<input name="players"></label>
+    </div>
+    <div class="row">
+      <label>Nível<select name="level"><option>Iniciante</option><option>Intermédio</option><option>Avançado</option></select></label>
+      <label style="grid-column:span 2">Material<input name="material" placeholder="Ex.: cones, bolas, coletes"></label>
+    </div>
+    <label>Objetivos<textarea name="objectives" style="min-height:60px"></textarea></label>
+    <label>Descrição / como se executa<textarea name="desc"></textarea></label>
+    <label>Imagem ou esquema (opcional)<input type="file" id="img" accept="image/*"></label>
+    <img id="prev" alt="">
+    <button type="button" id="rmImg" class="danger" style="display:none;justify-self:start">Remover imagem</button>
+    <div class="row2">
+      <label>Vídeo demonstrativo (opcional)<select id="exVideo"></select></label>
+      <label>Escolher um vídeo novo (mp4)<input type="file" id="exVideoFile" accept="video/mp4,video/*"></label>
+    </div>
+    <div class="btns">
+      <button type="button" id="cancel">Cancelar</button>
+      <button type="submit" class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Jogada -->
+<dialog id="dlgPlay" class="wide">
+  <form method="dialog" id="formP">
+    <h3 id="dlgPTitle">Nova jogada</h3>
+    <div class="row2">
+      <label>Nome da jogada<input name="name" required placeholder="Ex.: Lançamento + maul"></label>
+      <label>Tema<select name="themeId" required></select></label>
+    </div>
+    <div class="tools" id="momRow"></div>
+    <div class="tools" id="tools">
+      <button type="button" data-tool="move">✋ Mover</button>
+      <button type="button" data-tool="a">🔵 Atacante</button>
+      <button type="button" data-tool="d">🔴 Defesa</button>
+      <button type="button" data-tool="ball">🏉 Bola</button>
+      <button type="button" data-tool="run">➜ Corrida</button>
+      <button type="button" data-tool="pass">⇢ Passe</button>
+      <button type="button" data-tool="num">✎ Número</button>
+      <button type="button" data-tool="ruck">Ruck</button>
+      <button type="button" data-tool="maul">Maul</button>
+      <button type="button" data-tool="scrum">Melé</button>
+      <button type="button" data-tool="lineout">Alinhamento</button>
+      <button type="button" data-tool="erase">🗑 Apagar</button>
+      <button type="button" id="animBtn" class="primary">▶ Ver em movimento</button>
+      <span class="sp"></span>
+      <button type="button" id="undo">↩ Desfazer</button>
+      <button type="button" id="clearB" class="danger">Limpar tudo</button>
+    </div>
+    <canvas id="cv" width="800" height="700"></canvas>
+    <p class="legend">Clica no campo para colocar jogadores e a bola. Para corridas e passes, arrasta no campo. Com “Mover” podes arrastar peças e pontas das setas. Para mudar o número de um jogador, escolhe “✎ Número” e clica nele (ou faz duplo clique). Ruck, Maul, Melé e Alinhamento colocam-se com um clique. Com os botões “Momento” crias até 3 momentos: cada novo momento começa onde o anterior acabou. Para a animação, começa cada corrida em cima do jogador. As corridas e os passes acontecem pela ordem em que os desenhaste: corridas seguidas movem-se ao mesmo tempo.</p>
+    <label>Descrição / passo a passo<textarea name="desc" placeholder="Quem faz o quê, sinais, variantes..."></textarea></label>
+    <div class="row2">
+      <label>Vídeo demonstrativo (opcional)<select id="plVideo"></select></label>
+      <label>Escolher um vídeo novo (mp4)<input type="file" id="plVideoFile" accept="video/mp4,video/*"></label>
+    </div>
+    <div class="btns">
+      <button type="button" id="cancelP">Cancelar</button>
+      <button type="submit" class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Vídeo -->
+<dialog id="dlgVideo">
+  <form method="dialog" id="formV">
+    <h3 id="dlgVTitle">Adicionar vídeo</h3>
+    <label id="vFileLabel">Ficheiro de vídeo (mp4)<input type="file" id="vFile" accept="video/mp4,video/*"></label>
+    <label>Título<input name="title" required></label>
+    <label>Tema<select name="themeId" required></select></label>
+    <label>Notas<textarea name="notes" placeholder="O que observar, minutos importantes..."></textarea></label>
+    <div class="btns">
+      <button type="button" id="cancelV">Cancelar</button>
+      <button type="submit" class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Pergunta de texto (substitui o prompt) -->
+<dialog id="dlgAsk" class="small">
+  <form method="dialog" id="formAsk">
+    <h3 id="askTitle"></h3>
+    <input id="askInput" required>
+    <div class="btns">
+      <button type="button" id="askCancel">Cancelar</button>
+      <button type="submit" class="primary">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Mensagens e confirmações -->
+<dialog id="dlgMsg" class="small">
+  <form method="dialog" id="formMsg">
+    <p id="msgText"></p>
+    <div class="btns">
+      <button type="button" id="msgCancel">Cancelar</button>
+      <button type="button" id="msgOk" class="primary">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Entrada -->
+<div id="gate" hidden>
+  <div class="gatecard">
+    <div class="brand">Artur Couto - exercícios e jogadas</div>
+    <form id="loginForm" hidden style="display:grid;gap:12px;padding:0">
+      <h2>Entrar</h2>
+      <label>Utilizador<input id="gUser" autocomplete="username" required></label>
+      <label>Palavra-passe<input id="gPass" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="gErr"></p>
+      <button type="submit" class="primary" id="gBtn">Entrar</button>
+      <button type="button" id="gReset" hidden>Redefinir acessos</button>
+    </form>
+    <form id="setupForm" hidden style="display:grid;gap:12px;padding:0">
+      <h2>Criar os acessos</h2>
+      <p class="note" style="margin:0">Define dois acessos: um para editar tudo e outro só para ver. Guarda as palavras-passe num sítio seguro.</p>
+      <h3>Acesso para editar</h3>
+      <label>Utilizador<input id="sUser" autocomplete="off" required></label>
+      <label>Palavra-passe (mínimo 6 caracteres)<input id="sPass" type="password" autocomplete="new-password" required></label>
+      <h3>Acesso só para ver</h3>
+      <label>Utilizador<input id="s2User" autocomplete="off" required></label>
+      <label>Palavra-passe (mínimo 6 caracteres)<input id="s2Pass" type="password" autocomplete="new-password" required></label>
+      <p class="err" id="sErr"></p>
+      <button type="submit" class="primary" id="sBtn">Guardar e entrar</button>
+      <button type="button" id="sCancel" hidden>Cancelar</button>
+    </form>
+    <p id="gMsg" class="note" hidden style="margin:0;line-height:1.5"></p>
+  </div>
+</div>
+
+<!-- Gerir acessos -->
+<dialog id="dlgAcc" class="small">
+  <form method="dialog" id="formAcc">
+    <h3>Acessos</h3>
+    <p class="note" style="margin:0">Deixa a palavra-passe em branco para a manter.</p>
+    <label>Utilizador que edita<input id="aUser" required></label>
+    <label>Nova palavra-passe<input id="aPass" type="password" autocomplete="new-password"></label>
+    <label>Utilizador que só vê<input id="bUser" required></label>
+    <label>Nova palavra-passe<input id="bPass" type="password" autocomplete="new-password"></label>
+    <p class="err" id="aErr"></p>
+    <div class="btns">
+      <button type="button" id="accCancel">Cancelar</button>
+      <button type="submit" class="primary" id="accSave">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Exportar -->
+<dialog id="dlgExport" class="small">
+  <form method="dialog" id="formExport">
+    <h3>Cópia dos dados</h3>
+    <p id="exportMsg" style="margin:0;line-height:1.5"></p>
+    <textarea id="exportText" readonly></textarea>
+    <div class="btns">
+      <button type="button" id="exportCopy">Copiar</button>
+      <button type="button" id="exportClose" class="primary">Fechar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Imagem da jogada -->
+<dialog id="dlgImg">
+  <form method="dialog" id="formImg">
+    <h3 id="imgTitle"></h3>
+    <div id="imgOut"></div>
+    <p class="legend">Clica com o botão direito na imagem e escolhe “Guardar imagem como…”. No telemóvel, mantém o dedo na imagem.</p>
+    <div class="btns"><button type="button" id="imgClose" class="primary">Fechar</button></div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script>
+'use strict';
+/* Armazenamento da versão site.
+   - Dados: base de dados da conta (capacidade "db"), um documento por item. Se não existir, fica no navegador (IndexedDB).
+   - Vídeos até 20 MB e imagens: "assets" da conta. Vídeos maiores ficam só neste dispositivo (IndexedDB).
+   Referências de ficheiro guardadas nos itens: "a:<id>" (online), "l:<id>" (só neste dispositivo), ou data: (imagem inline). */
+const LIMITE_ONLINE = 50 * 1024 * 1024;
+const COLS = ['themes', 'exercises', 'plays', 'videos'];
+const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+const idb = (() => {
+  let p = null;
+  const open = () => p || (p = new Promise((res, rej) => {
+    if (!window.indexedDB) { rej(new Error('IndexedDB indisponível')); return; }
+    const r = indexedDB.open('artur-couto-exercicios', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('files'); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+  const run = async (store, mode, fn) => {
+    const d = await open();
+    return new Promise((res, rej) => {
+      const t = d.transaction(store, mode);
+      const rq = fn(t.objectStore(store));
+      t.oncomplete = () => res(rq ? rq.result : undefined);
+      t.onerror = t.onabort = () => rej(t.error || new Error('Falha no armazenamento local'));
+    });
+  };
+  return {
+    get: (s, k) => run(s, 'readonly', (o) => o.get(k)),
+    set: (s, k, v) => run(s, 'readwrite', (o) => o.put(v, k)),
+    del: (s, k) => run(s, 'readwrite', (o) => o.delete(k)),
+  };
+})();
+
+const withTimeout = (p, ms, msg) => new Promise((res, rej) => {
+  const t = setTimeout(() => rej(new Error(msg || 'Tempo esgotado')), ms);
+  p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
+});
+
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const blobCache = new Map();
+const urlCache = new Map();
+const BUCKET = 'ficheiros';
+
+const store = {
+  mode: 'cloud',
+  sb: null,
+  snap: {},
+  queue: Promise.resolve(),
+  readOnly: true,
+  role: null,
+  localOk: true,
+
+  async init() {
+    const c = window.AC_CONFIG || {};
+    if (!c.url || !c.key || /COLA_AQUI/.test(c.url + c.key)) { this.mode = 'nodb'; return this.mode; }
+    if (!window.supabase) { this.mode = 'nodb'; return this.mode; }
+    this.domain = c.domain || 'acesso.app';
+    this.sb = window.supabase.createClient(c.url, c.key, { auth: { persistSession: true, autoRefreshToken: true } });
+    try { await idb.get('kv', 'db'); } catch (e) { this.localOk = false; }
+    return this.mode;
+  },
+
+  describe() {
+    if (this.mode === 'nodb') return 'O site ainda não está ligado à base de dados (falta preencher o ficheiro config.js).';
+    if (this.readOnly) return 'Estás em modo de leitura: podes ver tudo, mas não alterar.';
+    return 'Os dados ficam guardados online e abrem em qualquer dispositivo. Vídeos até 50 MB ficam online; os maiores ficam só neste dispositivo. Faz cópias com “Exportar cópia”.';
+  },
+
+  emailOf(user) { const u = String(user || '').trim().toLowerCase(); return u.includes('@') ? u : u + '@' + this.domain; },
+
+  roleOf(session) {
+    const r = session && session.user && session.user.app_metadata && session.user.app_metadata.role;
+    return r === 'editor' ? 'editor' : 'viewer';
+  },
+
+  // devolve a função (editor/viewer) da sessão guardada, ou null
+  async currentRole() {
+    const { data } = await this.sb.auth.getSession();
+    if (!data || !data.session) return null;
+    this.role = this.roleOf(data.session); this.readOnly = this.role !== 'editor';
+    return this.role;
+  },
+
+  async signIn(user, pw) {
+    const { data, error } = await this.sb.auth.signInWithPassword({ email: this.emailOf(user), password: pw });
+    if (error) throw new Error(/invalid|credentials/i.test(error.message) ? 'Utilizador ou palavra-passe incorretos.' : error.message);
+    this.role = this.roleOf(data.session); this.readOnly = this.role !== 'editor';
+    return this.role;
+  },
+
+  async signOut() { try { await this.sb.auth.signOut(); } catch (e) { /* ignora */ } },
+
+  async changePassword(pw) {
+    const { error } = await this.sb.auth.updateUser({ password: pw });
+    if (error) throw new Error(error.message);
+  },
+
+  async load() {
+    const { data, error } = await this.sb.from('itens').select('col,id,ord,data').order('ord', { ascending: true });
+    if (error) throw new Error(error.message);
+    const out = { themes: [], exercises: [], plays: [], videos: [] };
+    COLS.forEach((c) => { this.snap[c] = new Map(); });
+    (data || []).forEach((r) => {
+      if (!out[r.col]) return;
+      out[r.col].push(r.data);
+      this.snap[r.col].set(r.id, JSON.stringify(r.data));
+      this.snap[r.col].set(r.id + '#i', r.ord);
+    });
+    if (COLS.every((c) => !out[c].length)) {
+      // primeira vez: se houver cópia neste navegador, oferece-a
+      if (!this.readOnly && this.localOk) {
+        try { const l = await idb.get('kv', 'db'); if (l && Array.isArray(l.themes) && l.themes.length) return l; } catch (e) { /* ignora */ }
+      }
+      return null;
+    }
+    return out;
+  },
+
+  save(db) {
+    if (this.readOnly) return Promise.resolve();
+    const snapshot = clone(db);
+    this.queue = this.queue.catch(() => {}).then(() => this._save(snapshot));
+    return this.queue;
+  },
+
+  async _save(db) {
+    for (const c of COLS) {
+      const prev = this.snap[c] || (this.snap[c] = new Map());
+      const seen = new Set();
+      const rows = [];
+      (db[c] || []).forEach((item, i) => {
+        seen.add(item.id);
+        const json = JSON.stringify(item);
+        if (prev.get(item.id) === json && prev.get(item.id + '#i') === i) return;
+        rows.push({ col: c, id: item.id, ord: i, data: item });
+      });
+      if (rows.length) {
+        const { error } = await this.sb.from('itens').upsert(rows, { onConflict: 'col,id' });
+        if (error) throw new Error(error.message);
+        rows.forEach((r) => { prev.set(r.id, JSON.stringify(r.data)); prev.set(r.id + '#i', r.ord); });
+      }
+      const gone = [...prev.keys()].filter((id) => !id.endsWith('#i') && !seen.has(id));
+      if (gone.length) {
+        const { error } = await this.sb.from('itens').delete().eq('col', c).in('id', gone);
+        if (error) throw new Error(error.message);
+        gone.forEach((id) => { prev.delete(id); prev.delete(id + '#i'); });
+      }
+    }
+  },
+
+  async _upload(blob, name) {
+    const ext = (/\.[a-z0-9]{1,5}$/i.exec(name || '') || ['.bin'])[0].toLowerCase();
+    const path = newId() + newId() + ext;
+    const { error } = await this.sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'application/octet-stream', upsert: false });
+    if (error) throw new Error(error.message);
+    return path;
+  },
+
+  async addVideo(file) {
+    if (!file) throw new Error('Não escolheste nenhum ficheiro');
+    const meta = { size: file.size, name: file.name };
+    if (file.size <= LIMITE_ONLINE) {
+      try { return { file: 'a:' + (await this._upload(file, file.name)), ...meta }; } catch (e) { /* guarda neste dispositivo */ }
+    }
+    if (!this.localOk) throw new Error('Este vídeo é demasiado grande para ficar online e este navegador não o consegue guardar.');
+    const id = newId();
+    await idb.set('files', id, file);
+    return { file: 'l:' + id, ...meta };
+  },
+
+  async saveImage(dataUrl) { return dataUrl; },  // fotos ficam dentro do próprio item
+
+  async delFile(ref) {
+    if (typeof ref !== 'string') return;
+    if (ref.startsWith('a:')) { urlCache.delete(ref); try { await this.sb.storage.from(BUCKET).remove([ref.slice(2)]); } catch (e) { /* ignora */ } }
+    else if (ref.startsWith('l:')) {
+      const id = ref.slice(2);
+      if (blobCache.has(id)) { URL.revokeObjectURL(blobCache.get(id)); blobCache.delete(id); }
+      try { await idb.del('files', id); } catch (e) { /* ignora */ }
+    }
+  },
+
+  async url(ref) {
+    if (typeof ref !== 'string') return '';
+    if (ref.startsWith('data:')) return ref;
+    if (ref.startsWith('a:')) {
+      const c = urlCache.get(ref);
+      if (c && c.exp > Date.now()) return c.url;
+      const { data, error } = await this.sb.storage.from(BUCKET).createSignedUrl(ref.slice(2), 3600 * 6);
+      if (error || !data) return '';
+      urlCache.set(ref, { url: data.signedUrl, exp: Date.now() + 3600 * 5 * 1000 });
+      return data.signedUrl;
+    }
+    if (ref.startsWith('l:')) {
+      const id = ref.slice(2);
+      if (blobCache.has(id)) return blobCache.get(id);
+      const f = await idb.get('files', id);
+      if (!f) return '';
+      const u = URL.createObjectURL(f);
+      blobCache.set(id, u);
+      return u;
+    }
+    return '';
+  },
+
+  // fora do claude.ai, descarrega-se com um link normal
+  async saveFile(filename, text) {
+    try {
+      const u = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 4000);
+      return true;
+    } catch (e) { return false; }
+  },
+};
+window.api = store;
+
+/* ---------- App ---------- */
+'use strict';
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (id) => document.getElementById(id);
+const defaults = ['Aquecimento', 'Passe e apoio', 'Placagem', 'Ruck e breakdown', 'Maul', 'Formação ordenada (Scrum)', 'Touche (Lineout)', 'Ataque', 'Defesa', 'Pontapé', 'Condição física'];
+
+let readOnly = false;
+let db = { themes: [], exercises: [], plays: [], videos: [] };
+let tab = 'ex', current = 'all', editing = null, image = '', token = 0;
+
+const tabThemes = (k = tab) => db.themes.filter((t) => t.kind === k);
+// Temas antigos eram partilhados: cada um passa a existir nas duas abas (as jogadas ficam com a cópia deles)
+function migrateThemes() {
+  if (db.themes.every((t) => t.kind)) return false;
+  const plMap = {}, add = [];
+  db.themes.forEach((t) => { if (!t.kind) { t.kind = 'ex'; const t2 = { id: uid(), name: t.name, kind: 'pl' }; add.push(t2); plMap[t.id] = t2.id; } });
+  db.themes.push(...add);
+  db.plays.forEach((p) => { if (plMap[p.themeId]) p.themeId = plMap[p.themeId]; });
+  return true;
+}
+const KEYS = { ex: 'exercises', pl: 'plays', vd: 'videos' };
+const items = () => db[KEYS[tab]];
+const themeName = (id) => (db.themes.find((t) => t.id === id) || {}).name || '—';
+const imgSrc = (p) => (!p ? '' : p.startsWith('data:') ? p : p.startsWith('a:') ? '/_blob/' + p.slice(2) : '');
+
+// Os vídeos só existem ligados a um exercício ou a uma jogada: os que ficam sem dono apagam-se
+function cleanVideos() {
+  const used = new Set([...db.exercises, ...db.plays].map((x) => x.videoId).filter(Boolean));
+  db.videos = db.videos.filter((v) => {
+    if (used.has(v.id)) return true;
+    if (v.file) window.api.delFile(v.file).catch(() => {});
+    return false;
+  });
+}
+const save = () => { if (readOnly) return Promise.resolve(); cleanVideos(); return window.api.save(db); };
+
+/* ---------- Diálogos próprios (alert/confirm/prompt do navegador não funcionam aqui) ---------- */
+function showMsg(text, withCancel) {
+  return new Promise((res) => {
+    const d = $('dlgMsg');
+    if (d.open) d.close();
+    $('msgText').textContent = text;
+    $('msgCancel').style.display = withCancel ? '' : 'none';
+    let done = false;
+    const fin = (v) => { if (done) return; done = true; d.close(); res(v); };
+    $('msgOk').onclick = () => fin(true);
+    $('msgCancel').onclick = () => fin(false);
+    d.oncancel = (e) => { e.preventDefault(); fin(false); };
+    d.showModal();
+    $('msgOk').focus();
+  });
+}
+const confirmBox = (t) => showMsg(t, true);
+const alertBox = (t) => showMsg(t, false);
+
+function ask(title, def = '') {
+  return new Promise((res) => {
+    const d = $('dlgAsk'), i = $('askInput');
+    if (d.open) d.close();
+    $('askTitle').textContent = title;
+    i.value = def;
+    let done = false;
+    const fin = (v) => { if (done) return; done = true; d.close(); res(v); };
+    $('formAsk').onsubmit = (e) => { e.preventDefault(); fin(i.value.trim() || null); };
+    $('askCancel').onclick = () => fin(null);
+    d.oncancel = (e) => { e.preventDefault(); fin(null); };
+    d.showModal();
+    i.focus();
+    i.select();
+  });
+}
+
+async function guarded(form, fn) {
+  const btns = form.querySelectorAll('button');
+  btns.forEach((b) => { b.disabled = true; });
+  const sb = form.querySelector('button[type=submit]');
+  const old = sb.textContent;
+  sb.textContent = 'A guardar…';
+  try { await fn(); }
+  catch (e) { await alertBox('Não foi possível guardar: ' + ((e && e.message) || e)); }
+  finally { btns.forEach((b) => { b.disabled = false; }); sb.textContent = old; }
+}
+
+/* ---------- Ficheiros (imagens e vídeos ficam na pasta dos dados) ---------- */
+function dropImage(rel) {
+  if (!rel || rel.startsWith('data:')) return;
+  if (db.exercises.some((e) => e.image === rel)) return;
+  window.api.delFile(rel).catch(() => {});
+}
+const unlinkVideo = (id) => [...db.exercises, ...db.plays].forEach((x) => { if (x.videoId === id) x.videoId = ''; });
+
+function fillVideoSelect(sel, cur) {
+  sel.innerHTML = '<option value="">— Sem vídeo —</option>' + db.videos.filter((v) => v.id === cur).map((v) => `<option value="${v.id}">${esc(v.name || v.title)}</option>`).join('');
+  sel.value = cur && db.videos.some((v) => v.id === cur) ? cur : '';
+}
+async function resolveVideo(selEl, fileEl, title, themeId) {
+  const file = fileEl.files[0];
+  if (!file) return selEl.value;
+  const r = await window.api.addVideo(file);
+  const id = uid();
+  db.videos.push({ id, title: title || file.name.replace(/\.[^.]+$/, ''), themeId, notes: '', ...r });
+  return id;
+}
+
+/* ---------- Campo tático ---------- */
+const W = 800, H = 700;
+const board = { els: [], tool: 'move', hist: [], drag: null, counter: { a: 1, d: 1 } };
+const cv = $('cv');
+
+function arrow(ctx, x1, y1, x2, y2, color, dash) {
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  ctx.setLineDash(dash ? [9, 7] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  if (Math.hypot(x2 - x1, y2 - y1) < 6) return;
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - 15 * Math.cos(a - 0.4), y2 - 15 * Math.sin(a - 0.4));
+  ctx.lineTo(x2 - 15 * Math.cos(a + 0.4), y2 - 15 * Math.sin(a + 0.4));
+  ctx.closePath(); ctx.fill();
+}
+const SYM_K = 0.75;
+const SYM = { ruck: { w: 120, h: 66, label: 'Ruck' }, maul: { w: 60, h: 130, label: 'Maul' }, scrum: { w: 96, h: 156, label: 'Melé' }, lineout: { w: 160, h: 84, label: 'Alinhamento' } };
+function symDot(ctx, x, y, t) {
+  ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fillStyle = t === 'a' ? '#1f5fd1' : '#d13b2f'; ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.setLineDash([]); ctx.stroke();
+}
+function symBall(ctx, x, y) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.5);
+  ctx.beginPath(); ctx.ellipse(0, 0, 11, 7, 0, 0, 7); ctx.fillStyle = '#8b4a1c'; ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.setLineDash([]); ctx.stroke(); ctx.restore();
+}
+function drawSym(ctx, e) {
+  const S = SYM[e.t];
+  ctx.save(); ctx.translate(e.x, e.y); ctx.scale(SYM_K, SYM_K);
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(-S.w / 2, -S.h / 2, S.w, S.h, 12); else ctx.rect(-S.w / 2, -S.h / 2, S.w, S.h);
+  ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+  let ly = S.h / 2 - 9;
+  if (e.t === 'ruck') {
+    ['a', 'a', 'd', 'd', 'd'].forEach((t, i) => symDot(ctx, -36 + i * 18, -16, t));
+    symBall(ctx, 0, 3);
+  } else if (e.t === 'maul') {
+    ['a', 'a', 'd', 'd'].forEach((t, i) => symDot(ctx, 0, -36 + i * 18, t));
+    symBall(ctx, 0, -54);
+  } else if (e.t === 'scrum') {
+    [[-52, [-18, 0, 18]], [-34, [-9, 9]], [-16, [-18, 0, 18]]].forEach(([x, ys]) => ys.forEach((y) => { symDot(ctx, y, -x, 'a'); symDot(ctx, y, x, 'd'); }));
+    symBall(ctx, 0, 0);
+  } else if (e.t === 'lineout') {
+    for (let i = 0; i < 6; i++) { symDot(ctx, -45 + i * 18, 14, 'a'); symDot(ctx, -45 + i * 18, -14, 'd'); }
+    symDot(ctx, -68, 6, 'a'); symBall(ctx, -68, -12);
+  }
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Segoe UI,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(S.label, 0, ly);
+  ctx.restore();
+}
+function drawBoard(ctx, els, s) {
+  ctx.save(); ctx.scale(s, s);
+  ctx.fillStyle = '#2e8b4f'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#277a44'; ctx.fillRect(0, 0, W, 40);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.setLineDash([]);
+  ctx.strokeRect(1, 1, W - 2, H - 2);
+  const hl = (y, dash) => { ctx.setLineDash(dash ? [10, 8] : []); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); };
+  hl(40); hl(97, true); hl(211, true); hl(291); hl(496, true); hl(610);
+  ctx.setLineDash([]); ctx.lineWidth = 4;
+  [40].forEach((y) => { ctx.beginPath(); ctx.moveTo(W / 2 - 14, y); ctx.lineTo(W / 2 + 14, y); ctx.stroke(); });
+  ctx.lineWidth = 2;
+  els.forEach((e) => { if (e.t === 'run') arrow(ctx, e.x, e.y, e.x2, e.y2, '#fff06a', false); if (e.t === 'pass') arrow(ctx, e.x, e.y, e.x2, e.y2, '#ffb347', true); });
+  els.forEach((e) => { if (SYM[e.t]) drawSym(ctx, e); });
+  els.forEach((e) => {
+    if (e.t === 'a' || e.t === 'd') {
+      ctx.beginPath(); ctx.arc(e.x, e.y, 11, 0, 7); ctx.fillStyle = e.t === 'a' ? '#1f5fd1' : '#d13b2f'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Segoe UI,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(e.n, e.x, e.y + 1);
+    } else if (e.t === 'ball') {
+      ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(-0.5);
+      ctx.beginPath(); ctx.ellipse(0, 0, 11, 7, 0, 0, 7); ctx.fillStyle = '#8b4a1c'; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.stroke(); ctx.restore();
+    }
+  });
+  ctx.restore();
+}
+const redraw = () => drawBoard(cv.getContext('2d'), board.els, 1);
+const pushHist = () => { board.hist.push(JSON.stringify(board.els)); if (board.hist.length > 60) board.hist.shift(); };
+const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
+function segDist(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy;
+  let t = l ? ((px - x1) * dx + (py - y1) * dy) / l : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+const isLine = (e) => e.t === 'run' || e.t === 'pass';
+function hitEl(p, forErase) {
+  for (let i = board.els.length - 1; i >= 0; i--) { const e = board.els[i]; if (isLine(e)) continue; if (SYM[e.t]) { if (Math.abs(p.x - e.x) <= SYM[e.t].w * SYM_K / 2 && Math.abs(p.y - e.y) <= SYM[e.t].h * SYM_K / 2) return { i, e }; continue; } if (dist(p.x, p.y, e.x, e.y) <= (e.t === 'ball' ? 14 : 15)) return { i, e }; }
+  for (let i = board.els.length - 1; i >= 0; i--) {
+    const e = board.els[i]; if (!isLine(e)) continue;
+    if (!forErase) { if (dist(p.x, p.y, e.x, e.y) <= 14) return { i, e, mode: 'p1' }; if (dist(p.x, p.y, e.x2, e.y2) <= 14) return { i, e, mode: 'p2' }; }
+    if (segDist(p.x, p.y, e.x, e.y, e.x2, e.y2) <= 9) return { i, e, mode: 'line' };
+  }
+  return null;
+}
+function setTool(t) {
+  board.tool = t;
+  document.querySelectorAll('#tools [data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === t));
+  cv.style.cursor = t === 'move' ? 'default' : (t === 'erase' ? 'not-allowed' : 'crosshair');
+}
+$('tools').onclick = (e) => { const b = e.target.closest('[data-tool]'); if (b) { stopEditAnim(); setTool(b.dataset.tool); } };
+$('undo').onclick = () => { stopEditAnim(); if (board.hist.length) { board.els = JSON.parse(board.hist.pop()); redraw(); } };
+$('clearB').onclick = async () => {
+  if (board.els.length && await confirmBox('Limpar o campo todo?')) { pushHist(); board.els = []; board.counter = { a: 1, d: 1 }; redraw(); }
+};
+cv.onpointerdown = (e) => {
+  if (editStop) { stopEditAnim(); return; }
+  const p = pos(e), t = board.tool;
+  if (cv.setPointerCapture) { try { cv.setPointerCapture(e.pointerId); } catch (_) { /* ignora */ } }
+  if (t === 'a' || t === 'd') { pushHist(); const n = board.counter[t]; board.counter[t] = n % 15 + 1; board.els.push({ t, x: p.x, y: p.y, n }); }
+  else if (SYM[t]) { pushHist(); board.els.push({ t, x: p.x, y: p.y }); }
+  else if (t === 'num') { numberAt(p); }
+  else if (t === 'ball') { pushHist(); board.els = board.els.filter((x) => x.t !== 'ball'); board.els.push({ t: 'ball', x: p.x, y: p.y }); }
+  else if (t === 'run' || t === 'pass') { pushHist(); const el = { t, x: p.x, y: p.y, x2: p.x, y2: p.y }; board.els.push(el); board.drag = { el, mode: 'end', isNew: true }; }
+  else if (t === 'erase') { const h = hitEl(p, true); if (h) { pushHist(); board.els.splice(h.i, 1); } }
+  else { const h = hitEl(p); if (h) { pushHist(); board.drag = { el: h.e, mode: h.mode || 'move', dx: p.x - h.e.x, dy: p.y - h.e.y, sx: p.x, sy: p.y, o: { ...h.e } }; } }
+  redraw();
+};
+cv.onpointermove = (e) => {
+  const d = board.drag; if (!d) return;
+  const p = pos(e), el = d.el;
+  if (d.mode === 'end' || d.mode === 'p2') { el.x2 = p.x; el.y2 = p.y; }
+  else if (d.mode === 'p1') { el.x = p.x; el.y = p.y; }
+  else if (d.mode === 'move') { el.x = p.x - d.dx; el.y = p.y - d.dy; }
+  else if (d.mode === 'line') { const ox = p.x - d.sx, oy = p.y - d.sy; el.x = d.o.x + ox; el.y = d.o.y + oy; el.x2 = d.o.x2 + ox; el.y2 = d.o.y2 + oy; }
+  redraw();
+};
+cv.onpointerup = cv.onpointercancel = () => {
+  const d = board.drag; board.drag = null;
+  if (d && d.isNew && dist(d.el.x, d.el.y, d.el.x2, d.el.y2) < 12) { board.els = board.els.filter((x) => x !== d.el); board.hist.pop(); redraw(); }
+};
+async function numberAt(p) {
+  const h = hitEl(p);
+  if (!h || !(h.e.t === 'a' || h.e.t === 'd')) return;
+  const n = await ask('Número do jogador (1-99):', String(h.e.n));
+  const v = parseInt(n, 10);
+  if (v >= 1 && v <= 99) { pushHist(); h.e.n = v; redraw(); }
+}
+cv.ondblclick = async (e) => {
+  const h = hitEl(pos(e));
+  if (h && (h.e.t === 'a' || h.e.t === 'd')) {
+    const n = await ask('Número do jogador (1-15):', String(h.e.n));
+    const v = parseInt(n, 10);
+    if (v >= 1 && v <= 99) { pushHist(); h.e.n = v; redraw(); }
+  }
+};
+
+
+/* ---------- Animação: os jogadores correm pelas linhas e a bola segue os passes ---------- */
+const RUN_MS = 1800, PASS_MS = 900, GAP_MS = 350, END_MS = 1300;
+function buildTimeline(els, endMs = END_MS) {
+  const players = [];
+  els.forEach((e, i) => { if (e.t === 'a' || e.t === 'd') players.push({ i, e }); });
+  const pos = players.map((o) => ({ x: o.e.x, y: o.e.y }));
+  const start = pos.map((p) => ({ ...p }));
+  const near = (x, y, skip) => {
+    let best = -1, bd = 32;
+    pos.forEach((p, k) => { if (skip && skip.has(k)) return; const d = dist(p.x, p.y, x, y); if (d < bd) { bd = d; best = k; } });
+    return best;
+  };
+  const ballEl = els.find((e) => e.t === 'ball');
+  const firstPass = els.find((e) => e.t === 'pass');
+  const ball0 = ballEl ? { x: ballEl.x, y: ballEl.y } : (firstPass ? { x: firstPass.x, y: firstPass.y } : null);
+  let carrier = ball0 ? near(ball0.x, ball0.y) : -1;
+  const steps = [];
+  let group = null;
+  for (const e of els) {
+    if (e.t === 'run') {
+      let k = near(e.x, e.y, group && group.used);
+      if (k < 0) {
+        const k2 = near(e.x, e.y);
+        if (k2 < 0) continue;
+        group = null; k = k2;
+      }
+      if (!group) { group = { type: 'run', moves: [], used: new Set(), carrier }; steps.push(group); }
+      group.used.add(k);
+      group.moves.push({ k, from: { ...pos[k] }, to: { x: e.x2, y: e.y2 } });
+      pos[k] = { x: e.x2, y: e.y2 };
+    } else if (e.t === 'pass') {
+      group = null;
+      steps.push({ type: 'pass', from: { x: e.x, y: e.y }, to: { x: e.x2, y: e.y2 } });
+      carrier = near(e.x2, e.y2);
+    }
+  }
+  const total = steps.reduce((s, st) => s + (st.type === 'run' ? RUN_MS : PASS_MS) + GAP_MS, 0) + endMs;
+  return { players, start, ball0, carrier0: ball0 ? near(ball0.x, ball0.y) : -1, steps, total, els };
+}
+function frameAt(tl, t) {
+  const pos = tl.start.map((p) => ({ ...p }));
+  let ball = tl.ball0 ? { ...tl.ball0 } : null;
+  let acc = 0;
+  for (const s of tl.steps) {
+    const d = s.type === 'run' ? RUN_MS : PASS_MS;
+    const local = t - acc;
+    if (local < 0) break;
+    const f = Math.min(1, local / d);
+    const ef = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+    if (s.type === 'run') {
+      s.moves.forEach((m) => { pos[m.k] = { x: m.from.x + (m.to.x - m.from.x) * ef, y: m.from.y + (m.to.y - m.from.y) * ef }; });
+      if (s.carrier >= 0 && s.moves.some((m) => m.k === s.carrier)) ball = { ...pos[s.carrier] };
+    } else {
+      ball = { x: s.from.x + (s.to.x - s.from.x) * ef, y: s.from.y + (s.to.y - s.from.y) * ef };
+    }
+    if (local < d + GAP_MS) break;
+    acc += d + GAP_MS;
+  }
+  // jogadores que já correram mantêm a posição final nos passos seguintes
+  return { pos, ball };
+}
+function drawFrame(canvas, tl, t, scale, label) {
+  const { pos, ball } = frameAt(tl, t);
+  const els = tl.els.filter((e) => e.t !== 'ball').map((e) => ({ ...e }));
+  tl.players.forEach((o, k) => { const e = els[o.i - tl.els.slice(0, o.i).filter((x) => x.t === 'ball').length]; e.x = pos[k].x; e.y = pos[k].y; });
+  if (ball) els.push({ t: 'ball', x: ball.x, y: ball.y });
+  const ctx = canvas.getContext('2d');
+  drawBoard(ctx, els, scale);
+  if (label) {
+    ctx.save(); ctx.scale(scale, scale);
+    ctx.fillStyle = 'rgba(15,47,92,.88)'; ctx.fillRect(10, 10, 140, 30);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Segoe UI,Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, 22, 25);
+    ctx.restore();
+  }
+}
+// Cada momento acaba onde o seguinte começa: o novo momento nasce da posição final do anterior
+function endState(els) {
+  const tl = buildTimeline(els);
+  const { pos, ball } = frameAt(tl, 1e9);
+  let k = 0;
+  const out = els.filter((e) => e.t !== 'ball' && e.t !== 'run' && e.t !== 'pass').map((e) => {
+    const c = { ...e };
+    if (c.t === 'a' || c.t === 'd') { c.x = pos[k].x; c.y = pos[k].y; k++; }
+    return c;
+  });
+  if (ball) out.push({ t: 'ball', x: ball.x, y: ball.y });
+  return out;
+}
+function startAnim(canvas, getMoments, scale) {
+  const moms = getMoments();
+  const tls = moms.map((els, i) => buildTimeline(els, i === moms.length - 1 ? END_MS : 700));
+  if (!tls.some((tl) => tl.steps.length)) return null;
+  const total = tls.reduce((s, tl) => s + tl.total, 0);
+  let raf = 0, t0 = null, stopped = false;
+  const tick = (now) => {
+    if (stopped) return;
+    if (t0 === null) t0 = now;
+    let t = (now - t0) % total, i = 0;
+    while (i < tls.length - 1 && t >= tls[i].total) { t -= tls[i].total; i++; }
+    drawFrame(canvas, tls[i], t, scale, tls.length > 1 ? 'Momento ' + (i + 1) : '');
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return () => { stopped = true; cancelAnimationFrame(raf); };
+}
+const cardAnims = new Map();
+function stopCardAnim(id) {
+  const a = cardAnims.get(id); if (!a) return;
+  a.stop(); cardAnims.delete(id);
+  const c = a.canvas, p = db.plays.find((x) => x.id === id);
+  if (c && p) drawBoard(c.getContext('2d'), momentsOf(p)[cardShown.get(id) || 0] || p.els, c.width / W);
+  if (a.btn) a.btn.textContent = '▶ Animar';
+}
+const cardShown = new Map();
+function showMoment(p, n, btn) {
+  stopCardAnim(p.id);
+  const card = btn.closest('.card'), c = card.querySelector('canvas.pb');
+  cardShown.set(p.id, n);
+  drawBoard(c.getContext('2d'), momentsOf(p)[n] || [], c.width / W);
+  card.querySelectorAll('.moms button').forEach((x) => x.classList.toggle('on', +x.dataset.n === n));
+}
+function momBar(p) {
+  const m = momentsOf(p);
+  if (m.length < 2) return '';
+  return '<div class="moms">' + m.map((_, i) => `<button data-act="mom" data-n="${i}" data-id="${p.id}" class="${i === 0 ? 'on' : ''}">Momento ${i + 1}</button>`).join('') + '</div>';
+}
+// Jogadas feitas com o campo na horizontal (sem p.vert) rodam 90° para o campo na vertical
+function rotOld(els) {
+  return els.map((e) => {
+    const c = { ...e };
+    const nx = e.y, ny = 900 - e.x;
+    c.x = nx; c.y = ny;
+    if ('x2' in e) { c.x2 = e.y2; c.y2 = 900 - e.x2; }
+    return c;
+  });
+}
+// Campo mais largo (800x700): as jogadas guardadas no campo alto (520x900) são reajustadas
+function scaleV(els) {
+  return els.map((e) => {
+    const c = { ...e };
+    c.x = e.x * 800 / 520; c.y = e.y * 700 / 900;
+    if ('x2' in e) { c.x2 = e.x2 * 800 / 520; c.y2 = e.y2 * 700 / 900; }
+    return c;
+  });
+}
+function momentsOf(p) {
+  let m = p.moments && p.moments.length ? p.moments.map((x) => x.els || []) : [p.els || []];
+  if (p.v3) return m;
+  if (!p.vert) m = m.map(rotOld);
+  return m.map(scaleV);
+}
+function stopAllAnims() { [...cardAnims.keys()].forEach(stopCardAnim); }
+async function toggleCardAnim(p, btn) {
+  if (cardAnims.has(p.id)) { stopCardAnim(p.id); return; }
+  const c = btn.closest('.card').querySelector('canvas.pb');
+  const stop = startAnim(c, () => momentsOf(p), c.width / W);
+  if (!stop) { await alertBox('Esta jogada ainda não tem corridas nem passes para mostrar em movimento. Edita-a e desenha uma corrida (➜) a partir de um jogador.'); return; }
+  cardAnims.set(p.id, { stop, canvas: c, btn });
+  btn.textContent = '■ Parar';
+}
+let editStop = null;
+function stopEditAnim() {
+  if (!editStop) return;
+  editStop(); editStop = null;
+  $('animBtn').textContent = '▶ Ver em movimento';
+  redraw();
+}
+$('animBtn').onclick = async () => {
+  if (editStop) { stopEditAnim(); return; }
+  board.drag = null;
+  const stop = startAnim(cv, () => { syncMoment(); return board.moments; }, 1);
+  if (!stop) { await alertBox('Desenha primeiro uma corrida (➜) a partir de um jogador, ou um passe (⇢).'); return; }
+  editStop = stop;
+  $('animBtn').textContent = '■ Parar';
+};
+
+function syncMoment() { board.moments[board.cur] = board.els; }
+function loadMoment(i) {
+  board.cur = i; board.els = board.moments[i]; board.hist = []; board.drag = null;
+  board.counter = { a: board.els.filter((e) => e.t === 'a').length % 15 + 1, d: board.els.filter((e) => e.t === 'd').length % 15 + 1 };
+  renderMoments(); redraw();
+}
+function renderMoments() {
+  const n = board.moments.length;
+  let h = '';
+  for (let i = 0; i < n; i++) h += `<button type="button" data-mom="${i}" class="${i === board.cur ? 'on' : ''}">Momento ${i + 1}</button>`;
+  if (n < 3) h += `<button type="button" data-addmom="1">+ Momento ${n + 1}</button>`;
+  if (n > 1) h += `<span class="sp"></span><button type="button" class="danger" data-delmom="1">Apagar momento ${board.cur + 1}</button>`;
+  $('momRow').innerHTML = h;
+}
+$('momRow').onclick = async (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  stopEditAnim(); syncMoment();
+  if (b.dataset.mom !== undefined) loadMoment(+b.dataset.mom);
+  else if (b.dataset.addmom) { board.moments.push(endState(board.moments[board.moments.length - 1])); loadMoment(board.moments.length - 1); }
+  else if (b.dataset.delmom) {
+    if (!await confirmBox(`Apagar o momento ${board.cur + 1}?`)) return;
+    board.moments.splice(board.cur, 1);
+    loadMoment(Math.min(board.cur, board.moments.length - 1));
+  }
+};
+let editingP = null;
+function openPlay(p) {
+  editingP = p || null;
+  const f = $('formP').elements;
+  f.themeId.innerHTML = tabThemes('pl').map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  $('dlgPTitle').textContent = p ? 'Editar jogada' : 'Nova jogada';
+  f.name.value = p?.name || ''; f.desc.value = p?.desc || '';
+  f.themeId.value = p?.themeId || (current !== 'all' ? current : (tabThemes()[0] || {}).id || '');
+  board.moments = p ? momentsOf(p).map((m) => JSON.parse(JSON.stringify(m))) : [[]];
+  loadMoment(0);
+  fillVideoSelect($('plVideo'), p?.videoId); $('plVideoFile').value = '';
+  setTool('move'); $('dlgPlay').showModal(); redraw();
+}
+$('cancelP').onclick = () => $('dlgPlay').close();
+$('dlgPlay').addEventListener('close', () => stopEditAnim());
+$('formP').onsubmit = async (ev) => {
+  ev.preventDefault();
+  stopEditAnim();
+  await guarded($('formP'), async () => {
+    const f = $('formP').elements;
+    syncMoment();
+    const data = { name: f.name.value.trim(), themeId: f.themeId.value, desc: f.desc.value.trim(), vert: true, v3: true, els: JSON.parse(JSON.stringify(board.moments[0])), moments: board.moments.map((m) => ({ els: JSON.parse(JSON.stringify(m)) })) };
+    data.videoId = await resolveVideo($('plVideo'), $('plVideoFile'), data.name, data.themeId);
+    if (editingP) Object.assign(editingP, data); else db.plays.push({ id: uid(), ...data });
+    await save(); $('dlgPlay').close(); render();
+  });
+};
+function downloadPlay(p) {
+  const moms = momentsOf(p);
+  $('imgTitle').textContent = p.name || 'Jogada';
+  $('imgOut').innerHTML = '';
+  moms.forEach((els, i) => {
+    const c = document.createElement('canvas'); c.width = W * 1.5; c.height = H * 1.5;
+    drawBoard(c.getContext('2d'), els, 1.5);
+    const fig = document.createElement('figure'); fig.style.margin = '0';
+    if (moms.length > 1) { const cap = document.createElement('figcaption'); cap.textContent = 'Momento ' + (i + 1); fig.appendChild(cap); }
+    const im = document.createElement('img'); im.alt = 'Momento ' + (i + 1); im.src = c.toDataURL('image/png');
+    fig.appendChild(im); $('imgOut').appendChild(fig);
+  });
+  $('dlgImg').showModal();
+}
+
+/* ---------- Vídeos ---------- */
+let editingV = null;
+function openVideo(v) {
+  editingV = v || null;
+  const f = $('formV').elements;
+  f.themeId.innerHTML = tabThemes('ex').map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  $('dlgVTitle').textContent = v ? 'Editar vídeo' : 'Adicionar vídeo';
+  f.title.value = v?.title || ''; f.notes.value = v?.notes || '';
+  f.themeId.value = v?.themeId || (current !== 'all' ? current : (tabThemes()[0] || {}).id || '');
+  $('vFile').value = ''; $('vFile').required = !v || !v.file;
+  $('vFileLabel').firstChild.textContent = v ? 'Trocar o ficheiro de vídeo (opcional) ' : 'Ficheiro de vídeo (mp4)';
+  $('dlgVideo').showModal();
+}
+$('vFile').onchange = (e) => { const f = e.target.files[0]; if (f && !$('formV').elements.title.value) $('formV').elements.title.value = f.name.replace(/\.[^.]+$/, ''); };
+$('cancelV').onclick = () => $('dlgVideo').close();
+$('formV').onsubmit = async (ev) => {
+  ev.preventDefault();
+  await guarded($('formV'), async () => {
+    const f = $('formV').elements;
+    const meta = { title: f.title.value.trim(), themeId: f.themeId.value, notes: f.notes.value.trim() };
+    const file = $('vFile').files[0];
+    if (editingV) {
+      if (file) {
+        const r = await window.api.addVideo(file);
+        if (editingV.file) window.api.delFile(editingV.file).catch(() => {});
+        Object.assign(editingV, r);
+      }
+      Object.assign(editingV, meta);
+    } else {
+      if (!file) return;
+      const r = await window.api.addVideo(file);
+      db.videos.push({ id: uid(), ...meta, ...r });
+    }
+    await save(); $('dlgVideo').close(); render();
+  });
+};
+
+/* ---------- Render ---------- */
+const mb = (n) => (n / 1048576).toFixed(1) + ' MB';
+const videoBox = (v) => {
+  if (!v) return '';
+  return v.file
+    ? `<video controls preload="metadata" data-file="${esc(v.file)}"></video>`
+    : '<div class="novid">Vídeo sem ficheiro. Edita o vídeo para escolheres o ficheiro outra vez.</div>';
+};
+const videoById = (id) => videoBox(db.videos.find((x) => x.id === id));
+
+function exCard(e) {
+  return `<article class="card">${videoById(e.videoId)}${e.image ? `<img src="${esc(imgSrc(e.image))}" alt="">` : ''}
+  <div class="body"><h3>${esc(e.name)}</h3>
+  <div class="chips"><span class="chip theme">${esc(themeName(e.themeId))}</span>
+  ${e.level ? `<span class="chip">${esc(e.level)}</span>` : ''}
+  ${e.duration ? `<span class="chip">${esc(e.duration)} min</span>` : ''}
+  ${e.players ? `<span class="chip">${esc(e.players)} jogadores</span>` : ''}</div>
+  ${e.material ? `<h4>Material</h4><p>${esc(e.material)}</p>` : ''}
+  ${e.objectives ? `<h4>Objetivos</h4><p>${esc(e.objectives)}</p>` : ''}
+  ${e.desc ? `<h4>Descrição</h4><p>${esc(e.desc)}</p>` : ''}</div>
+  <div class="actions"><button data-act="edit" data-id="${e.id}">Editar</button><button data-act="dup" data-id="${e.id}">Duplicar</button><button class="danger" data-act="del" data-id="${e.id}">Apagar</button></div></article>`;
+}
+function plCard(p) {
+  return `<article class="card"><canvas class="pb" data-id="${p.id}" width="600" height="525"></canvas>${momBar(p)}${videoById(p.videoId)}
+  <div class="body"><h3>${esc(p.name)}</h3>
+  <div class="chips"><span class="chip theme">${esc(themeName(p.themeId))}</span></div>
+  ${p.desc ? `<h4>Descrição</h4><p>${esc(p.desc)}</p>` : ''}</div>
+  <div class="actions"><button class="primary" data-act="anim" data-id="${p.id}">▶ Animar</button><button data-act="edit" data-id="${p.id}">Editar</button><button data-act="dup" data-id="${p.id}">Duplicar</button><button data-act="img" data-id="${p.id}">Ver imagem</button><button class="danger" data-act="del" data-id="${p.id}">Apagar</button></div></article>`;
+}
+function vdCard(v) {
+  return `<article class="card">${videoBox(v)}
+  <div class="body"><h3>${esc(v.title)}</h3>
+  <div class="chips"><span class="chip theme">${esc(themeName(v.themeId))}</span>${v.size ? `<span class="chip">${mb(v.size)}</span>` : ''}${v.file && v.file.startsWith('l:') ? '<span class="chip tag">Só neste dispositivo</span>' : ''}</div>
+  ${v.notes ? `<h4>Notas</h4><p>${esc(v.notes)}</p>` : ''}</div>
+  <div class="actions"><button data-act="edit" data-id="${v.id}">Editar</button><button class="danger" data-act="del" data-id="${v.id}">Apagar</button></div></article>`;
+}
+const CARD = { ex: exCard, pl: plCard, vd: vdCard };
+const ALLT = { ex: 'Todos os exercícios', pl: 'Todas as jogadas', vd: 'Todos os vídeos' };
+const EMPTY = { ex: 'Ainda não há exercícios aqui. Clica em “+ Novo exercício”.', pl: 'Ainda não há jogadas aqui. Clica em “+ Nova jogada”.', vd: 'Ainda não há vídeos aqui. Clica em “+ Adicionar vídeo”.' };
+const ADD = { ex: '+ Novo exercício', pl: '+ Nova jogada', vd: '+ Adicionar vídeo' };
+const SEARCHABLE = { ex: (e) => [e.name, e.material, e.objectives, e.desc], pl: (p) => [p.name, p.desc], vd: (v) => [v.title, v.notes, v.name] };
+
+function render() {
+  token++;
+  stopAllAnims();
+  cardShown.clear();
+  const q = $('search').value.trim().toLowerCase();
+  const all = items();
+  document.querySelectorAll('.tabs button').forEach((b) => { b.classList.toggle('active', b.dataset.tab === tab); b.textContent = (b.dataset.tab === 'ex' ? 'Exercícios' : 'Jogadas') + ' (' + db[KEYS[b.dataset.tab]].length + ')'; });
+  $('themes').innerHTML =
+    `<li data-id="all" class="${current === 'all' ? 'active' : ''}"><span>Todos</span><span class="n">${all.length}</span></li>` +
+    tabThemes().map((t) => `<li data-id="${t.id}" class="${current === t.id ? 'active' : ''}"><span>${esc(t.name)}</span><span class="n">${all.filter((e) => e.themeId === t.id).length}</span></li>`).join('');
+  const isTheme = current !== 'all';
+  $('renameTheme').style.display = $('delTheme').style.display = isTheme ? '' : 'none';
+  $('title').textContent = q ? `Pesquisa: "${q}"` : (isTheme ? themeName(current) : ALLT[tab]);
+  $('addEx').textContent = ADD[tab];
+  $('note').style.display = tab === 'vd' ? '' : 'none';
+  let list = all.filter((e) => q || current === 'all' || e.themeId === current);
+  if (q) list = list.filter((e) => [...SEARCHABLE[tab](e), themeName(e.themeId)].join(' ').toLowerCase().includes(q));
+  $('list').innerHTML = list.length ? list.map(CARD[tab]).join('') : `<div class="empty">${EMPTY[tab]}</div>`;
+  if (tab === 'pl') $('list').querySelectorAll('canvas.pb').forEach((c) => { const p = db.plays.find((x) => x.id === c.dataset.id); if (p) drawBoard(c.getContext('2d'), momentsOf(p)[0], c.width / W); });
+  const mine = token;
+  $('list').querySelectorAll('video[data-file]').forEach(async (el) => {
+    const gone = () => {
+      const d = document.createElement('div');
+      d.className = 'novid';
+      d.textContent = 'Não encontrei o ficheiro deste vídeo neste dispositivo. Edita o vídeo para o escolheres outra vez.';
+      el.replaceWith(d);
+    };
+    el.onerror = gone;
+    try {
+      const u = await window.api.url(el.dataset.file);
+      if (mine !== token) return;
+      if (u) el.src = u; else gone();
+    } catch (e) { gone(); }
+  });
+}
+
+/* ---------- Eventos gerais ---------- */
+document.querySelector('.tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; current = 'all'; render(); } };
+$('themes').onclick = (ev) => { const li = ev.target.closest('li'); if (li) { current = li.dataset.id; $('search').value = ''; render(); } };
+$('search').oninput = render;
+$('addTheme').onclick = async () => {
+  const n = await ask('Nome do novo tema:');
+  if (n) { const t = { id: uid(), name: n, kind: tab }; db.themes.push(t); current = t.id; await save(); render(); }
+};
+$('renameTheme').onclick = async () => {
+  const n = await ask('Novo nome:', themeName(current));
+  if (n) { db.themes.find((t) => t.id === current).name = n; await save(); render(); }
+};
+$('delTheme').onclick = async () => {
+  const tid = current;
+  const ne = db.exercises.filter((e) => e.themeId === tid).length, np = db.plays.filter((e) => e.themeId === tid).length, nv = 0;
+  const parts = [ne && `${ne} exercício(s)`, np && `${np} jogada(s)`, nv && `${nv} vídeo(s)`].filter(Boolean).join(', ');
+  if (!await confirmBox(`Apagar o tema "${themeName(tid)}"${parts ? ` e tudo o que tem lá dentro (${parts})` : ''}?`)) return;
+  const imgs = db.exercises.filter((e) => e.themeId === tid).map((e) => e.image).filter(Boolean);
+  db.exercises = db.exercises.filter((e) => e.themeId !== tid);
+  db.plays = db.plays.filter((e) => e.themeId !== tid);
+  db.themes = db.themes.filter((t) => t.id !== tid);
+  imgs.forEach(dropImage);
+  current = 'all'; await save(); render();
+};
+$('exportBtn').onclick = async () => {
+  const text = JSON.stringify({ app: 'artur-couto-exercicios-jogadas', exportado: new Date().toISOString(), ...db }, null, 1);
+  const name = 'exercicios-e-jogadas-' + new Date().toISOString().slice(0, 10) + '.json';
+  const local = db.videos.filter((v) => v.file && v.file.startsWith('l:')).length;
+  const aviso = local ? ` Os ${local} vídeo(s) que estão só neste dispositivo não vão dentro da cópia.` : '';
+  if (await window.api.saveFile(name, text)) { await alertBox('Cópia guardada como ' + name + '.' + aviso); return; }
+  $('exportMsg').textContent = 'Não consegui descarregar o ficheiro daqui. Copia o texto abaixo e guarda-o num ficheiro .json.' + aviso;
+  $('exportText').value = text;
+  $('dlgExport').showModal();
+};
+$('exportClose').onclick = () => $('dlgExport').close();
+$('exportCopy').onclick = async () => {
+  const t = $('exportText');
+  t.select();
+  try { await navigator.clipboard.writeText(t.value); $('exportMsg').textContent = 'Copiado. Cola num ficheiro de texto e grava com a extensão .json.'; }
+  catch (e) { $('exportMsg').textContent = 'O texto está selecionado: carrega em Ctrl+C para copiar.'; }
+};
+$('imgClose').onclick = () => $('dlgImg').close();
+$('addEx').onclick = async () => {
+  if (!tabThemes().length) { await alertBox('Cria primeiro um tema.'); return; }
+  ({ ex: () => openDlg(), pl: () => openPlay(), vd: () => openVideo() })[tab]();
+};
+
+$('list').onclick = async (ev) => {
+  const b = ev.target.closest('button[data-act]'); if (!b) return;
+  const arr = items(), o = arr.find((x) => x.id === b.dataset.id); if (!o) return;
+  const act = b.dataset.act;
+  if (act === 'mom') showMoment(o, +b.dataset.n, b);
+  else if (act === 'edit') ({ ex: openDlg, pl: openPlay, vd: openVideo })[tab](o);
+  else if (act === 'dup') { const c = JSON.parse(JSON.stringify(o)); c.id = uid(); c.name = (o.name || '') + ' (cópia)'; arr.push(c); await save(); render(); }
+  else if (act === 'anim') toggleCardAnim(o, b);
+  else if (act === 'img') downloadPlay(o);
+  else if (act === 'del') {
+    if (!await confirmBox(`Apagar "${o.name || o.title}"?`)) return;
+    if (tab === 'vd') { if (o.file) window.api.delFile(o.file).catch(() => {}); unlinkVideo(o.id); }
+    db[KEYS[tab]] = arr.filter((x) => x !== o);
+    if (tab === 'ex') dropImage(o.image);
+    await save(); render();
+  }
+};
+
+/* ---------- Exercício (diálogo) ---------- */
+function openDlg(ex) {
+  editing = ex || null; image = ex?.image || '';
+  const f = $('form');
+  f.elements.themeId.innerHTML = tabThemes('ex').map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  $('dlgTitle').textContent = ex ? 'Editar exercício' : 'Novo exercício';
+  f.elements.name.value = ex?.name || '';
+  f.elements.themeId.value = ex?.themeId || (current !== 'all' ? current : (tabThemes()[0] || {}).id || '');
+  f.elements.duration.value = ex?.duration || ''; f.elements.players.value = ex?.players || '';
+  f.elements.level.value = ex?.level || 'Iniciante'; f.elements.material.value = ex?.material || '';
+  f.elements.objectives.value = ex?.objectives || ''; f.elements.desc.value = ex?.desc || '';
+  fillVideoSelect($('exVideo'), ex?.videoId); $('exVideoFile').value = '';
+  $('img').value = ''; showPrev(); $('dlg').showModal();
+}
+function showPrev() {
+  const s = imgSrc(image);
+  if (s) $('prev').src = s; else $('prev').removeAttribute('src');
+  $('prev').style.display = image ? 'block' : 'none';
+  $('rmImg').style.display = image ? '' : 'none';
+}
+$('cancel').onclick = () => $('dlg').close();
+$('rmImg').onclick = () => { image = ''; $('img').value = ''; showPrev(); };
+$('img').onchange = (ev) => {
+  const file = ev.target.files[0]; if (!file) return;
+  const im = new Image();
+  im.onload = () => {
+    const s = Math.min(1, 900 / Math.max(im.width, im.height));
+    const c = document.createElement('canvas');
+    c.width = im.width * s; c.height = im.height * s;
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    image = c.toDataURL('image/jpeg', 0.8); showPrev(); URL.revokeObjectURL(im.src);
+  };
+  im.src = URL.createObjectURL(file);
+};
+$('form').onsubmit = async (ev) => {
+  ev.preventDefault();
+  await guarded($('form'), async () => {
+    const f = $('form').elements;
+    let img = image;
+    if (img && img.startsWith('data:')) img = await window.api.saveImage(img);
+    const data = { name: f.name.value.trim(), themeId: f.themeId.value, duration: f.duration.value, players: f.players.value.trim(), level: f.level.value, material: f.material.value.trim(), objectives: f.objectives.value.trim(), desc: f.desc.value.trim(), image: img || '' };
+    data.videoId = await resolveVideo($('exVideo'), $('exVideoFile'), data.name, data.themeId);
+    const oldImg = editing?.image;
+    if (editing) Object.assign(editing, data); else db.exercises.push({ id: uid(), ...data });
+    if (oldImg && oldImg !== data.image) dropImage(oldImg);
+    await save(); $('dlg').close(); render();
+  });
+};
+
+/* ---------- Importar cópia antiga (.json da versão em browser) ---------- */
+$('import').onclick = () => $('importFile').click();
+$('importFile').onchange = async (ev) => {
+  const file = ev.target.files[0]; ev.target.value = ''; if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!Array.isArray(d.themes) || !Array.isArray(d.exercises)) throw new Error('Ficheiro inválido');
+    if (!await confirmBox('Vou juntar o conteúdo deste ficheiro ao que já tens. Os vídeos entram sem o ficheiro, por isso tens de os escolher outra vez (Vídeos > Editar). Continuar?')) return;
+    const old = Object.fromEntries(d.themes.map((t) => [t.id, t]));
+    const tf = (k, oldId) => {
+      const t = old[oldId];
+      if (!t) return (tabThemes(k)[0] || {}).id || '';
+      let m = db.themes.find((x) => x.kind === k && x.name.toLowerCase() === String(t.name).toLowerCase());
+      if (!m) { m = { id: uid(), name: t.name, kind: k }; db.themes.push(m); }
+      return m.id;
+    };
+    const vmap = {};
+    for (const v of d.videos || []) {
+      const id = uid(); vmap[v.id] = id;
+      db.videos.push({ id, title: v.title, themeId: '', notes: v.notes || '', name: v.name || '', size: v.size || 0 });
+    }
+    for (const e of d.exercises) {
+      const c = { ...e, id: uid(), themeId: tf('ex', e.themeId), videoId: vmap[e.videoId] || '' };
+      if (c.image && c.image.startsWith('data:')) c.image = await window.api.saveImage(c.image);
+      else c.image = '';
+      db.exercises.push(c);
+    }
+    for (const p of d.plays || []) db.plays.push({ ...p, id: uid(), themeId: tf('pl', p.themeId), videoId: vmap[p.videoId] || '' });
+    await save(); render();
+    await alertBox('Importação concluída.');
+  } catch (e) {
+    await alertBox('Não foi possível importar: ' + ((e && e.message) || e));
+  }
+};
+
+window.addEventListener('unhandledrejection', (ev) => { try { alertBox('Não consegui guardar online: ' + ((ev.reason && ev.reason.message) || ev.reason) + '. Verifica a ligação e tenta outra vez.'); } catch (e) { /* ignora */ } });
+/* ---------- Acesso (login a sério, Supabase) ---------- */
+let role = null;
+function showGate(mode, msg) {
+  $('gate').hidden = false;
+  document.body.classList.add('locked');
+  $('loginForm').hidden = mode !== 'login';
+  $('setupForm').hidden = true;
+  $('gMsg').hidden = mode !== 'msg';
+  if (mode === 'msg') $('gMsg').textContent = msg || '';
+  if (mode === 'login') { $('gErr').textContent = ''; $('gPass').value = ''; $('gUser').focus(); }
+}
+$('loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = $('gBtn');
+  btn.disabled = true; $('gErr').textContent = '';
+  try {
+    const r = await window.api.signIn($('gUser').value, $('gPass').value);
+    $('gPass').value = '';
+    await enterApp(r);
+  } catch (err) { $('gErr').textContent = (err && err.message) || String(err); }
+  finally { btn.disabled = false; }
+};
+$('logoutBtn').onclick = async () => { await window.api.signOut(); location.reload(); };
+
+/* ---------- Arranque ---------- */
+async function enterApp(r) {
+  role = r;
+  readOnly = r !== 'editor';
+  document.body.classList.toggle('viewer', readOnly);
+  document.body.classList.remove('locked');
+  $('gate').hidden = true;
+  $('roBadge').textContent = 'Só leitura';
+  $('roBadge').style.display = readOnly ? '' : 'none';
+  $('accBtn').style.display = 'none';
+  $('dirinfo').textContent = window.api.describe();
+  try {
+    const loaded = await window.api.load();
+    if (loaded && Array.isArray(loaded.themes)) db = loaded;
+    else { db = { themes: [...defaults.map((n) => ({ id: uid(), name: n, kind: 'ex' })), ...defaults.map((n) => ({ id: uid(), name: n, kind: 'pl' }))], exercises: [], plays: [], videos: [] }; if (!readOnly) await save(); }
+    db.exercises = db.exercises || []; db.plays = db.plays || []; db.videos = db.videos || [];
+    if (migrateThemes() && !readOnly) await save();
+    if (loaded && !readOnly && window.api.snap.themes && !window.api.snap.themes.size) await save();
+  } catch (e) {
+    await alertBox('Não consegui abrir os dados: ' + ((e && e.message) || e));
+  }
+  render();
+}
+(async () => {
+  try {
+    await window.api.init();
+    if (window.api.mode === 'nodb') { showGate('msg', window.api.describe()); return; }
+    const r = await window.api.currentRole();
+    if (r) { await enterApp(r); return; }
+  } catch (e) {
+    showGate('msg', 'Não consegui ligar: ' + ((e && e.message) || e) + ' Recarrega a página.');
+    return;
+  }
+  showGate('login');
+})();
+</script>
+</body>
+</html>
