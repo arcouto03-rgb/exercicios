@@ -37,6 +37,14 @@
   .empty{color:var(--muted);padding:40px;text-align:center;grid-column:1/-1}
   dialog{background:var(--card);border:0;border-radius:14px;padding:0;width:min(640px,94vw);max-height:94vh;overflow:auto;box-shadow:0 20px 60px #0005;color:var(--ink)}
   dialog.wide{width:min(860px,96vw)}
+  dialog.zoomdlg{width:98vw;max-height:98vh;overflow:hidden}
+  .zbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .zbar .sp{flex:1}
+  #zMoms{display:flex;gap:6px;flex-wrap:wrap}
+  #zMoms button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  #zScroll{overflow:auto;max-height:calc(98vh - 62px);background:#0f2f5c0d;text-align:center;touch-action:pan-x pan-y pinch-zoom}
+  #zCv{display:inline-block;vertical-align:top;border:0!important}
+  .card canvas.pb{cursor:zoom-in}
   dialog.small{width:min(440px,92vw)}
   dialog::backdrop{background:#0006}
   form{padding:20px;display:grid;gap:12px}
@@ -313,6 +321,19 @@
 </dialog>
 
 <!-- Imagem da jogada -->
+<dialog id="dlgZoom" class="zoomdlg">
+  <div class="zbar">
+    <strong id="zTitle"></strong>
+    <span id="zMoms"></span>
+    <span class="sp"></span>
+    <button type="button" id="zAnim" class="primary">▶ Animar</button>
+    <button type="button" id="zOut" title="Diminuir">−</button>
+    <button type="button" id="zFit" title="Ajustar ao ecrã">Ajustar</button>
+    <button type="button" id="zIn" title="Aumentar">+</button>
+    <button type="button" id="zClose">Fechar</button>
+  </div>
+  <div id="zScroll"><canvas id="zCv" width="1600" height="1400"></canvas></div>
+</dialog>
 <dialog id="dlgImg">
   <form method="dialog" id="formImg">
     <h3 id="imgTitle"></h3>
@@ -711,7 +732,7 @@ function drawBoard(ctx, els, s) {
   ctx.setLineDash([]); ctx.lineWidth = 4;
   [40].forEach((y) => { ctx.beginPath(); ctx.moveTo(W / 2 - 14, y); ctx.lineTo(W / 2 + 14, y); ctx.stroke(); });
   ctx.lineWidth = 2;
-  els.forEach((e) => { if (e.t === 'run') arrow(ctx, e.x, e.y, e.x2, e.y2, '#fff06a', false); if (e.t === 'pass') arrow(ctx, e.x, e.y, e.x2, e.y2, '#ffb347', true); });
+  els.forEach((e) => { if (e.t !== 'run' && e.t !== 'pass') return; const a = e._a === undefined ? 1 : e._a; if (a <= 0.01) return; ctx.save(); ctx.globalAlpha = a; if (e.t === 'run') arrow(ctx, e.x, e.y, e.x2, e.y2, '#fff06a', false); else arrow(ctx, e.x, e.y, e.x2, e.y2, '#ffb347', true); ctx.restore(); });
   els.forEach((e) => { if (SYM[e.t]) drawSym(ctx, e); });
   els.forEach((e) => {
     if (e.t === 'a' || e.t === 'd') {
@@ -829,11 +850,11 @@ function buildTimeline(els, endMs = END_MS) {
       }
       if (!group) { group = { type: 'run', moves: [], used: new Set(), carrier }; steps.push(group); }
       group.used.add(k);
-      group.moves.push({ k, from: { ...pos[k] }, to: { x: e.x2, y: e.y2 } });
+      group.moves.push({ k, el: e, from: { ...pos[k] }, to: { x: e.x2, y: e.y2 } });
       pos[k] = { x: e.x2, y: e.y2 };
     } else if (e.t === 'pass') {
       group = null;
-      steps.push({ type: 'pass', from: { x: e.x, y: e.y }, to: { x: e.x2, y: e.y2 } });
+      steps.push({ type: 'pass', el: e, from: { x: e.x, y: e.y }, to: { x: e.x2, y: e.y2 } });
       carrier = near(e.x2, e.y2);
     }
   }
@@ -862,9 +883,23 @@ function frameAt(tl, t) {
   // jogadores que já correram mantêm a posição final nos passos seguintes
   return { pos, ball };
 }
+// As setas vão desaparecendo à medida que cada corrida/passe é executado
+function arrowAlphas(tl, t) {
+  const a = new Map();
+  let acc = 0;
+  for (const s of tl.steps) {
+    const d = s.type === 'run' ? RUN_MS : PASS_MS;
+    const f = Math.max(0, Math.min(1, (t - acc) / d));
+    const al = 1 - f;
+    if (s.type === 'run') s.moves.forEach((m) => a.set(m.el, al)); else a.set(s.el, al);
+    acc += d + GAP_MS;
+  }
+  return a;
+}
 function drawFrame(canvas, tl, t, scale, label) {
   const { pos, ball } = frameAt(tl, t);
-  const els = tl.els.filter((e) => e.t !== 'ball').map((e) => ({ ...e }));
+  const al = arrowAlphas(tl, t);
+  const els = tl.els.filter((e) => e.t !== 'ball').map((e) => { const c = { ...e }; if (al.has(e)) c._a = al.get(e); return c; });
   tl.players.forEach((o, k) => { const e = els[o.i - tl.els.slice(0, o.i).filter((x) => x.t === 'ball').length]; e.x = pos[k].x; e.y = pos[k].y; });
   if (ball) els.push({ t: 'ball', x: ball.x, y: ball.y });
   const ctx = canvas.getContext('2d');
@@ -1109,7 +1144,7 @@ function plCard(p) {
   <div class="body"><h3>${esc(p.name)}</h3>
   <div class="chips"><span class="chip theme">${esc(themeName(p.themeId))}</span></div>
   ${p.desc ? `<h4>Descrição</h4><p>${esc(p.desc)}</p>` : ''}</div>
-  <div class="actions"><button class="primary" data-act="anim" data-id="${p.id}">▶ Animar</button><button data-act="edit" data-id="${p.id}">Editar</button><button data-act="dup" data-id="${p.id}">Duplicar</button><button data-act="img" data-id="${p.id}">Ver imagem</button><button class="danger" data-act="del" data-id="${p.id}">Apagar</button></div></article>`;
+  <div class="actions"><button class="primary" data-act="anim" data-id="${p.id}">▶ Animar</button><button data-act="zoom" data-id="${p.id}">🔍 Ampliar</button><button data-act="edit" data-id="${p.id}">Editar</button><button data-act="dup" data-id="${p.id}">Duplicar</button><button data-act="img" data-id="${p.id}">Ver imagem</button><button class="danger" data-act="del" data-id="${p.id}">Apagar</button></div></article>`;
 }
 function vdCard(v) {
   return `<article class="card">${videoBox(v)}
@@ -1207,6 +1242,43 @@ $('addEx').onclick = async () => {
   ({ ex: () => openDlg(), pl: () => openPlay(), vd: () => openVideo() })[tab]();
 };
 
+/* ---------- Ampliar jogada (zoom) ---------- */
+const Z = { p: null, m: 0, z: 1, stop: null };
+const zBase = () => Math.max(260, Math.min($('zScroll').clientWidth - 4, (window.innerHeight * 0.98 - 70) * W / H));
+function zSize() { const w = Math.round(zBase() * Z.z); $('zCv').style.width = w + 'px'; $('zCv').style.height = Math.round(w * H / W) + 'px'; }
+function zDraw() { if (Z.stop) return; drawBoard($('zCv').getContext('2d'), momentsOf(Z.p)[Z.m] || [], $('zCv').width / W); }
+function zStopAnim() { if (Z.stop) { Z.stop(); Z.stop = null; } $('zAnim').textContent = '▶ Animar'; zDraw(); }
+function zMoms() {
+  const n = momentsOf(Z.p).length;
+  $('zMoms').innerHTML = n < 2 ? '' : Array.from({ length: n }, (_, i) => `<button type="button" data-n="${i}" class="${i === Z.m ? 'on' : ''}">Momento ${i + 1}</button>`).join('');
+}
+function openZoom(p, m) {
+  stopAllAnims();
+  Z.p = p; Z.m = m || 0; Z.z = 1; Z.stop = null;
+  $('zTitle').textContent = p.name || 'Jogada';
+  $('zAnim').textContent = '▶ Animar';
+  $('dlgZoom').showModal();
+  zMoms(); zSize(); zDraw();
+}
+$('zIn').onclick = () => { Z.z = Math.min(3, Z.z * 1.25); zSize(); };
+$('zOut').onclick = () => { Z.z = Math.max(0.4, Z.z / 1.25); zSize(); };
+$('zFit').onclick = () => { Z.z = 1; zSize(); $('zScroll').scrollTo(0, 0); };
+$('zClose').onclick = () => $('dlgZoom').close();
+$('dlgZoom').addEventListener('close', () => { zStopAnim(); });
+window.addEventListener('resize', () => { if ($('dlgZoom').open) zSize(); });
+$('zScroll').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); Z.z = Math.max(0.4, Math.min(3, Z.z * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); zSize(); }, { passive: false });
+$('zMoms').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; zStopAnim(); Z.m = +b.dataset.n; zMoms(); zDraw(); };
+$('zAnim').onclick = async () => {
+  if (Z.stop) { zStopAnim(); return; }
+  const stop = startAnim($('zCv'), () => momentsOf(Z.p), $('zCv').width / W);
+  if (!stop) { await alertBox('Esta jogada ainda não tem corridas nem passes para mostrar em movimento.'); return; }
+  Z.stop = stop; $('zAnim').textContent = '■ Parar';
+};
+$('list').addEventListener('click', (ev) => {
+  const c = ev.target.closest('canvas.pb'); if (!c) return;
+  const p = db.plays.find((x) => x.id === c.dataset.id); if (p) openZoom(p, cardShown.get(p.id) || 0);
+});
+
 $('list').onclick = async (ev) => {
   const b = ev.target.closest('button[data-act]'); if (!b) return;
   const arr = items(), o = arr.find((x) => x.id === b.dataset.id); if (!o) return;
@@ -1215,6 +1287,7 @@ $('list').onclick = async (ev) => {
   else if (act === 'edit') ({ ex: openDlg, pl: openPlay, vd: openVideo })[tab](o);
   else if (act === 'dup') { const c = JSON.parse(JSON.stringify(o)); c.id = uid(); c.name = (o.name || '') + ' (cópia)'; arr.push(c); await save(); render(); }
   else if (act === 'anim') toggleCardAnim(o, b);
+  else if (act === 'zoom') openZoom(o, cardShown.get(o.id) || 0);
   else if (act === 'img') downloadPlay(o);
   else if (act === 'del') {
     if (!await confirmBox(`Apagar "${o.name || o.title}"?`)) return;
